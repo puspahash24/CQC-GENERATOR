@@ -16,7 +16,41 @@
   header .logo img{height:24px}
   header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.2px}
   header p{margin:2px 0 0;opacity:.75;font-size:12.5px}
-  main{max-width:1440px;margin:0 auto;padding:22px 24px 120px}
+  main.shell{max-width:1560px;margin:0 auto;padding:20px 24px 110px;display:flex;gap:22px;align-items:flex-start}
+  #nav{width:208px;flex:none;position:sticky;top:16px;display:flex;flex-direction:column;gap:3px}
+  #nav button{display:flex;align-items:center;gap:10px;border:0;background:transparent;padding:9px 10px;border-radius:8px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+  #nav button i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e9e5dd;font-size:12px;font-weight:600;flex:none}
+  #nav button span{flex:1}
+  #nav button:hover{background:#ebe7df}
+  #nav button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+  #nav button.on i{background:var(--accent);color:#fff}
+  #nav button:disabled{opacity:.4;cursor:default;background:transparent}
+  #nav .nsep{font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);margin:12px 10px 3px;min-height:4px}
+  .bd{font-size:11px;font-weight:600;border-radius:9px;padding:1px 7px;display:none}
+  .bd.show{display:inline-block}
+  .bd.todo{background:#fff1d6;color:#8a5300}
+  .bd.bad{background:#fdecea;color:var(--bad)}
+  .bd.ok{background:#e5f3ec;color:var(--ok)}
+  .bd.info{background:#eef2f8;color:var(--accent)}
+  .content{flex:1;min-width:0}
+  #scCard>.row:first-child>h2,#srCard>.row:first-child>h2,#chCard>.row:first-child>h2,#mailCard>.row:first-child>h2{display:none}
+  .page{display:none}
+  .page.on{display:block}
+  .ptitle{margin:2px 0 14px}
+  .ptitle h1{font-size:20px;margin:0}
+  .ptitle p{margin:3px 0 0;color:var(--mute);font-size:13px}
+  .hfile{font-size:12.5px;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:7px;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #status .msg{margin:0 0 14px}
+  .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+  .step{border:1px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;background:#fff}
+  .step:hover{border-color:var(--accent)}
+  .step .n{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+  .step .t{font-weight:600;margin:2px 0 6px}
+  .step .s{font-size:12.5px}
+  .step.done{border-left:4px solid var(--ok)}
+  .step.todo{border-left:4px solid #d9a441}
+  .step.bad{border-left:4px solid var(--bad)}
+  @media (max-width:900px){main.shell{flex-direction:column}#nav{position:static;width:100%;flex-direction:row;overflow-x:auto}#nav .nsep{display:none}#nav button span{white-space:nowrap}}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
   .drop{border:2px dashed #b9c4d3;border-radius:10px;padding:34px;text-align:center;cursor:pointer;background:#fafbfd;transition:.15s}
   .drop:hover,.drop.over{border-color:var(--accent);background:#eef3fa}
@@ -63,7 +97,15 @@
   table.mini td{padding:4px 8px}
   tr.bad td{background:#fdecea}
   select.unm{border-color:var(--bad);background:#fff5f4}
-  #srCard h3{font-size:13.5px;margin:16px 0 6px}
+  #srCard h3,#scCard h3{font-size:13.5px;margin:16px 0 6px}
+  .cgrid td{padding:2px 4px}
+  .cgrid input.cg{width:62px;text-align:right;padding:3px 4px;font:12.5px Consolas,monospace;border:1px solid #d9dde3;border-radius:4px}
+  .cgrid input.cg:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+  input.cg.lab,.lab-k{background:#e3f4ea}
+  input.cg.typed,.typed-k{background:#fff3c4}
+  input.cg.diff{border:2px solid var(--bad)}
+  .diff-k{border:2px solid var(--bad);padding:0 3px;border-radius:3px}
+  .lab-k,.typed-k{padding:0 4px;border-radius:3px}
   .toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:#1f2328;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
   .toast.on{opacity:.95}
   .grp{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px}
@@ -103,8 +145,27 @@
     <h1>Customer Quality Certificate Generator</h1>
     <p>NRD Katamati · Truck Dispatch Database → customer-wise ICQC / ECQC Excel workbooks</p>
   </div>
+  <div class="sp"></div>
+  <div id="hdrFile" class="hfile">No database loaded</div>
 </header>
-<main>
+<main class="shell">
+    <nav id="nav">
+      <button data-p="db" class="on"><i>⌂</i><span>Database</span><b class="bd" id="bd-db"></b></button>
+      <div class="nsep">Update the database</div>
+      <button data-p="samples" class="need"><i>1</i><span>Samples</span><b class="bd" id="bd-samples"></b></button>
+      <button data-p="qty" class="need"><i>2</i><span>Quantities</span><b class="bd" id="bd-qty"></b></button>
+      <button data-p="chem" class="need"><i>3</i><span>Chemistry</span><b class="bd" id="bd-chem"></b></button>
+      <div class="nsep">Send to customers</div>
+      <button data-p="certs" class="need"><i>4</i><span>Certificates</span><b class="bd" id="bd-certs"></b></button>
+      <button data-p="mails" class="need"><i>5</i><span>Mails</span><b class="bd" id="bd-mails"></b></button>
+      <div class="nsep"></div>
+      <button data-p="settings"><i>⚙</i><span>Settings</span><b class="bd"></b></button>
+    </nav>
+    <div class="content">
+      <div id="status"></div>
+      <div id="app" class="hidden"></div>
+      <section class="page" data-p="db">
+        <div class="ptitle"><h1>Database</h1><p>Load the Truck Dispatch Database, or link the copy in your OneDrive folder once and reopen it with one click.</p></div>
   <div class="card">
     <div id="drop" class="drop">
       <div><b>Choose the Truck Dispatch Database</b> or drop it here</div>
@@ -118,14 +179,52 @@
       <button class="btn ico hidden" id="lkUnlink">Unlink</button>
       <span class="muted">— pick the file inside your synced OneDrive folder once; next time one click opens it, and updates are saved straight back to it.</span>
     </div>
-    <div id="status"></div>
   </div>
 
-  <div id="app" class="hidden">
+    <div id="dbAfter" class="hidden">
     <div class="card">
       <div class="stats" id="stats"></div>
     </div>
 
+    <div class="card" id="flowCard">
+      <h2>Today's steps</h2>
+      <div id="flow"></div>
+    </div>
+    </div>
+      </section>
+      <section class="page" data-p="samples">
+        <div class="ptitle"><h1>1 · Samples</h1><p>Screen Report → SR CLO / SR IOF: new samples with size, moisture and T.I.</p></div>
+    <div class="card" id="scCard">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0">Screen report → sample rows</h2>
+        <span class="muted">Adds new samples (date, shift, sample no., customer, size, moisture, T.I) from the Screen Report's "IOF &amp; CLO TRUCK DESPATCH" sheet to SR CLO / SR IOF; the CLO and IOF sheets pick them up through their formulas.</span>
+      </div>
+      <div class="row" style="align-items:stretch">
+        <div id="scDrop" class="drop" style="flex:1;padding:18px;min-width:260px"><b>Choose the Screen Report</b> or drop it here <small>Screen_Report_Fy26-27.xlsx — reads only the truck-despatch sheet.</small>
+          <input id="scFile" type="file" accept=".xlsx,.xlsm,.xlsb,.xls" class="hidden"></div>
+        <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:6px">
+          <textarea id="scPaste" rows="4" placeholder="…or paste: in the Screen Report open the IOF &amp; CLO TRUCK DESPATCH sheet, select from column A (header rows included), Ctrl+C, then Ctrl+V here" style="width:100%;font:12px Consolas,monospace;border:1px solid #cfd5dd;border-radius:6px;padding:6px"></textarea>
+          <div class="row"><button class="btn ico" id="scPasteBtn">Use pasted data</button><span class="muted">Pasting copies the values as shown in Excel (rounded); uploading the file keeps full precision.</span></div>
+        </div>
+      </div>
+      <div class="opts" style="margin:12px 0 4px">
+        <div><label>Import samples of</label><select id="scMonth"></select></div>
+        <span class="chk"><input type="checkbox" id="scOver"> Overwrite values that differ from the database</span>
+        <span class="muted" id="scInfo"></span>
+        <span class="sp"></span>
+        <button class="btn ico" id="scClear">Clear</button>
+      </div>
+      <div id="scBody"></div>
+      <div class="row" style="margin-top:12px">
+        <span class="sp"></span>
+        <button class="btn" id="scApply" disabled>Write &amp; download database</button>
+        <button class="pri" id="scSaveLinked" disabled>Save to linked OneDrive file</button>
+      </div>
+    </div>
+
+      </section>
+      <section class="page" data-p="qty">
+        <div class="ptitle"><h1>2 · Quantities</h1><p>Shift report mails → trips and tonnage for each sample, with the cumulative check.</p></div>
     <div class="card" id="srCard">
       <div class="row" style="margin-bottom:8px">
         <h2 style="margin:0">Shift reports → database</h2>
@@ -150,6 +249,47 @@
       </div>
     </div>
 
+      </section>
+      <section class="page" data-p="chem">
+        <div class="ptitle"><h1>3 · Chemistry</h1><p>Lab report or pasted values → Fe, SiO2, Al2O3, P, Mn, K2O, TiO2, LOI.</p></div>
+    <div class="card" id="chCard">
+      <div class="row" style="margin-bottom:8px">
+        <h2 style="margin:0">Chemical analysis → database</h2>
+        <span class="muted">Fe, SiO2, Al2O3, P, Mn, K2O, TiO2 (and LOI for IOF) go into the CLO / IOF rows, matched by sample number (DK2533 = DK-2533 = DK 2533).</span>
+      </div>
+      <div class="row" style="align-items:stretch">
+        <div id="chDrop" class="drop" style="flex:1;padding:18px;min-width:260px"><b>Choose the lab report(s)</b> or drop them here <small>e.g. Reports_Noamundi.xlsx — several files at once is fine; only DK samples are used.</small>
+          <input id="chFile" type="file" accept=".xlsx,.xls,.csv" multiple class="hidden"></div>
+        <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:6px">
+          <textarea id="chPaste" rows="4" placeholder="…or paste the lab report rows here, including the header row (SAMPLE_ID … Fe SiO2 Al2O3 P Mn K2O TiO2 LOI)" style="width:100%;font:12px Consolas,monospace;border:1px solid #cfd5dd;border-radius:6px;padding:6px"></textarea>
+          <div class="row"><button class="btn ico" id="chPasteBtn">Use pasted report</button></div>
+        </div>
+      </div>
+      <div class="opts" style="margin:12px 0 4px">
+        <span class="chk"><input type="checkbox" id="chUploaded"> Also use results with status "Uploaded" (not yet reported)</span>
+        <span class="chk"><input type="checkbox" id="chOver"> Overwrite values that differ from the database</span>
+        <span class="sp"></span>
+        <button class="btn ico" id="chClear">Clear lab data</button>
+      </div>
+      <div id="chMsg"></div>
+      <div id="chSummary"></div>
+      <div class="row" style="margin:6px 0">
+        <div class="seg" id="chTabs"><button data-t="CLO" class="on">CLO</button><button data-t="IOF">IOF</button></div>
+        <select id="chShowSel"><option value="missing">Rows without chemistry or with changes</option><option value="changes">Only rows that will change</option><option value="all">All rows</option></select>
+        <select id="chDate"></select>
+        <span class="muted">Type in any cell, or copy a block in Excel and paste into a cell — it fills right and down. Rows that start with a sample number (DK…) are matched by sample instead. <span class="lab-k">green</span> = from lab, <span class="typed-k">yellow</span> = typed / pasted, <span class="diff-k">red outline</span> = lab differs.</span>
+      </div>
+      <div id="chGrid" style="max-height:460px;overflow:auto"></div>
+      <div class="row" style="margin-top:12px">
+        <span class="sp"></span>
+        <button class="btn" id="chApply" disabled>Write &amp; download database</button>
+        <button class="pri" id="chSaveLinked" disabled>Save to linked OneDrive file</button>
+      </div>
+    </div>
+
+      </section>
+      <section class="page" data-p="certs">
+        <div class="ptitle"><h1>4 · Certificates</h1><p>Customer-wise ICQC / ECQC workbooks, and the certificate table or image for the mail.</p></div>
     <div class="card">
       <h2>Certificate settings</h2>
       <div class="opts">
@@ -196,6 +336,9 @@
       <p class="muted" style="margin:10px 2px 0">Type any name — full or short — in the three boxes; the grey line under each row shows exactly what goes into the Excel. Edits are remembered in this browser for next month (in the file name, the month part such as <code>07</code> and <code>Oct26</code> rolls forward automatically). ↺ restores the default for that customer. Click a customer name to preview its day-wise figures. <span class="tag new">new</span> = not in the customer list yet.</p>
     </div>
 
+      </section>
+      <section class="page" data-p="mails">
+        <div class="ptitle"><h1>5 · Mails</h1><p>One mail per customer group: Outlook drafts, copy-paste, or Power Automate.</p></div>
     <div class="card" id="mailCard">
       <div class="row" style="margin-bottom:6px">
         <h2 style="margin:0">Mail drafts</h2>
@@ -222,8 +365,11 @@
       </details>
     </div>
 
+      </section>
+      <section class="page" data-p="settings">
+        <div class="ptitle"><h1>Settings</h1><p>Customer names, file tags and all saved settings.</p></div>
     <div class="card">
-      <details>
+      <details open>
         <summary>Customer list (names &amp; file tags)</summary>
         <p class="muted">The list maps the Destination name used in the database to the name printed on the certificate and the tag used in the file name. Edits in the table above are saved here automatically.</p>
         <div class="row">
@@ -240,7 +386,8 @@
         </div>
       </details>
     </div>
-  </div>
+      </section>
+    </div>
 </main>
 <div class="toast" id="toast"></div>
 
@@ -1000,41 +1147,57 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (/^QUANTITY/.test(k) && cols.qty == null) cols.qty = c;
       });
       if (cols.trips == null || cols.qty == null) return;
-      out.sheets[P] = { name: nm, tripsCol: colLetter(rg.s.c + cols.trips), qtyCol: colLetter(rg.s.c + cols.qty) };
+      // chemistry columns: labels sit in the header row or the row below it
+      var CH = { FE: 'fe', SIO2: 'sio2', AL2O3: 'al2o3', P: 'p', MN: 'mn', K2O: 'k2o', TIO2: 'tio2', LOI: 'loi' }, chem = {};
+      [hr, hr + 1].forEach(function (rr) { (a[rr] || []).forEach(function (v, c) { var k = CH[U(v)]; if (k && chem[k] == null && c < 40) chem[k] = c; }); });
+      var chemCols = {}; Object.keys(chem).forEach(function (k) { chemCols[k] = colLetter(rg.s.c + chem[k]); });
+      out.sheets[P] = { name: nm, tripsCol: colLetter(rg.s.c + cols.trips), qtyCol: colLetter(rg.s.c + cols.qty), chemCols: chemCols };
       for (var i = hr + 1; i < a.length; i++) {
         var R = a[i] || [], d = serialToKey(R[cols.date]), dest = U(R[cols.dest]);
         if (!d || !dest || dest === '0') continue;
         out.dests[dest] = 1;
         out.rows.push({ sheet: P, row: rg.s.r + i + 1, date: d, shift: U(R[cols.shift]), sample: T(R[cols.sample]), ore: U(R[cols.ore]).replace(/[^A-Z]/g, ''), dest: dest,
-          trips: isNum(R[cols.trips]) ? R[cols.trips] : null, qty: isNum(R[cols.qty]) ? R[cols.qty] : null });
+          trips: isNum(R[cols.trips]) ? R[cols.trips] : null, qty: isNum(R[cols.qty]) ? R[cols.qty] : null,
+          chem: (function () { var o = {}; Object.keys(chem).forEach(function (k) { var x = R[chem[k]]; o[k] = isNum(x) ? x : null; }); return o; })() });
       }
     });
     return out;
   }
 
   // ---------------- name matching ----------------
-  var STOP = { LTD: 1, LIMITED: 1, PVT: 1, PRIVATE: 1, AND: 1, '&': 1, CO: 1, COMPANY: 1, THE: 1, INDIA: 1 };
-  function toks(s) { return U(s).replace(/\(.*?\)/g, ' ').replace(/[^A-Z0-9 ]/g, ' ').split(' ').filter(function (w) { return w && !STOP[w]; }); }
+  var STOP = { LTD: 1, LIMITED: 1, PVT: 1, PRIVATE: 1, AND: 1, '&': 1, CO: 1, COMPANY: 1, THE: 1, INDIA: 1, SHRI: 1, SRI: 1, SHREE: 1, SREE: 1, MS: 1 };
+  function toks(s) { return U(s).replace(/[({\[].*?[)}\]]/g, ' ').replace(/[^A-Z0-9 ]/g, ' ').split(' ').filter(function (w) { return w && !STOP[w]; }); }
   function lev(a, b) { var m = [], i, j; for (i = 0; i <= a.length; i++) { m[i] = [i]; } for (j = 0; j <= b.length; j++) m[0][j] = j;
     for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return m[a.length][b.length]; }
   function tokEq(a, b) { return a === b || (a.length >= 5 && b.length >= 5 && lev(a, b) <= 1); }
   function score(rep, dest) {
     if (U(rep) === U(dest)) return 100;
+    var br = /[({\[]\s*([^)}\]]+?)\s*[)}\]]/.exec(U(rep)); if (br && br[1] === U(dest)) return 90;   // "TATA STEEL KALINGANAGAR {TSK}"
     var jr = U(rep).replace(/[^A-Z0-9]/g, ''), jd = U(dest).replace(/[^A-Z0-9]/g, '');
+    if (jr === jd) return 95;
     if (jd.length >= 4 && jr.indexOf(jd) === 0) return 60;
+    if (jr.length >= 3 && jd.indexOf(jr) === 0) return 40;
     var A = toks(rep), B = toks(dest); if (!A.length || !B.length) return 0;
-    if (!tokEq(A[0], B[0])) return 0;
-    var hit = B.filter(function (b) { return A.some(function (a) { return tokEq(a, b); }); }).length;
-    return hit === B.length ? 50 + hit * 10 - (A.length - hit) : 0;
+    var inA = function (b) { return A.some(function (a) { return tokEq(a, b); }); }, inB = function (a) { return B.some(function (b) { return tokEq(a, b); }); };
+    var bHit = B.filter(inA).length, aHit = A.filter(inB).length;
+    if (tokEq(A[0], B[0]) && bHit === B.length) return 50 + bHit * 10 - (A.length - bHit);
+    if (aHit === A.length) return 45 - (B.length - aHit);    // "BALAJI" ⊂ "SHRI BALAJI"
+    if (tokEq(A[0], B[0]) && aHit === A.length) return 45;
+    if (jr.length >= 10 && jd.length >= 10 && jr.slice(0, 3) === jd.slice(0, 3) && lev(jr, jd) <= 2) return 35; // K.J.S ALHUWALIA
+    return 0;
   }
   // returns {reportName: dbDest or ''}
-  function autoMap(names, dests, saved) {
+  function autoMap(names, dests, saved, many) {
     var res = {}, used = {};
     names.forEach(function (n) { if (saved && saved[n] != null && (saved[n] === '' || dests.indexOf(saved[n]) >= 0)) { res[n] = saved[n]; if (saved[n]) used[saved[n]] = 1; } });
+    names.forEach(function (n) { if (!(n in res) && dests.indexOf(U(n)) >= 0) { res[n] = U(n); used[U(n)] = 1; } }); // exact names always match
     var cand = [];
     names.forEach(function (n) { if (n in res) return; dests.forEach(function (d) { var s = score(n, d); if (s) cand.push({ n: n, d: d, s: s }); }); });
     cand.sort(function (a, b) { return b.s - a.s; });
-    cand.forEach(function (c) { if (c.n in res || used[c.d]) return; res[c.n] = c.d; used[c.d] = 1; });
+    if (many) { // best match per name; a tie between different customers → no match
+      var best = {}; cand.forEach(function (c) { var b = best[c.n]; if (!b) best[c.n] = { d: c.d, s: c.s, tie: false }; else if (c.s === b.s && c.d !== b.d) b.tie = true; });
+      Object.keys(best).forEach(function (n) { if (!(n in res) && !best[n].tie) res[n] = best[n].d; });
+    } else cand.forEach(function (c) { if (c.n in res || used[c.d]) return; res[c.n] = c.d; used[c.d] = 1; });
     names.forEach(function (n) { if (!(n in res)) res[n] = ''; });
     return res;
   }
@@ -1056,8 +1219,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     reports.forEach(function (rep) {
       var nW = 0;
       rep.issues.forEach(function (x) { P.issues.push({ lvl: x.lvl, msg: rep.type + ' ' + rep.date + ': ' + x.msg }); });
-      rep.lines.forEach(function (L) {
-        var dest = rep.type === 'TSM' ? (map.__TSM__ || 'TSM') : map[L.name];
+      var lines = rep.lines;
+      if (rep.type === 'OUTSALES') { // two report names set to the same database customer are added together
+        var byD = {}, merged = [];
+        rep.lines.forEach(function (L) {
+          var d = map[L.name]; L.dest = d;
+          if (!d) { merged.push(L); return; }
+          var M = byD[d];
+          if (!M) { M = byD[d] = { name: L.name, label: L.label, names: [L.name], shifts: {}, sum: { t: 0, q: 0 }, cum: null, merged: true }; merged.push(M); }
+          else { M.names.push(L.name); M.label = M.names.join(' + '); }
+          ['A', 'B', 'C'].forEach(function (s) { var v = L.shifts[s] || { t: 0, q: 0 }, m = M.shifts[s] || (M.shifts[s] = { t: 0, q: 0 }); m.t += v.t || 0; m.q = r2(m.q + (v.q || 0)); });
+          M.sum = { t: M.sum.t + L.sum.t, q: r2(M.sum.q + L.sum.q) };
+          if (L.cum) M.cum = { t: (M.cum ? M.cum.t : 0) + L.cum.t, q: r2((M.cum ? M.cum.q : 0) + L.cum.q) };
+        });
+        lines = merged;
+        lines.forEach(function (M) { if (M.merged) map[M.name] = map[M.names[0]]; });
+      }
+      lines.forEach(function (L) {
+        var dest = rep.type === 'TSM' ? (map.__TSM__ || 'TSM') : (L.merged ? map[L.names[0]] : map[L.name]);
         L.dest = dest;
         var hasAny = L.sum.t > 0 || L.sum.q > 0 || (L.cum && L.cum.t > 0);
         if (!dest) { if (L.sum.t > 0) P.issues.push({ lvl: 'err', msg: rep.date + ' ' + L.label + ': not matched to a database customer — pick one in the name list' }); return; }
@@ -1092,12 +1271,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           });
         });
       });
+      rep._lines = lines;
       P.perReport.push({ rep: rep, writes: nW });
     });
     // cumulative check (month-to-date in database after the planned entries vs report till-date)
     reports.forEach(function (rep) {
       var m0 = rep.date.slice(0, 8) + '01';
-      rep.lines.forEach(function (L) {
+      (rep._lines || rep.lines).forEach(function (L) {
         if (!L.cum || !L.dest) return;
         var t = 0, q = 0;
         dbr.rows.forEach(function (r) {
@@ -1188,6 +1368,348 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SHIFT = API;
 })(this);
 </script>
+<script>/* Screen Report ("IOF & CLO TRUCK DESPATCH") → SR CLO / SR IOF sample rows of the Truck Dispatch Database.
+   Screen Report columns = SR columns with one extra column E; after column D, screen col N → SR col N-1. */
+(function (root) {
+  'use strict';
+  function T(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function U(s) { return T(s).toUpperCase(); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function colL(i) { var s = ''; i++; while (i > 0) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+  function colN(L) { var n = 0; for (var i = 0; i < L.length; i++) n = n * 26 + L.charCodeAt(i) - 64; return n; }
+  var MON = { JAN: 1, FEB: 2, MAR: 3, APR: 4, MAY: 5, JUN: 6, JUL: 7, AUG: 8, SEP: 9, OCT: 10, NOV: 11, DEC: 12 };
+  function serialFromYMD(y, m, d) { return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(1899, 11, 30)) / 86400000); }
+  function toDate(v) {
+    if (isNum(v) && v > 20000 && v < 80000) { var dt = new Date(Math.round((Math.floor(v) - 25569) * 86400000)); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }; }
+    if (v instanceof Date) return { y: v.getFullYear(), m: v.getMonth() + 1, d: v.getDate() };
+    var t = T(v), m;
+    if ((m = /^(\d{1,2})[-.\/](\d{1,2})[-.\/](\d{2,4})$/.exec(t))) { var y = +m[3]; if (y < 100) y += 2000; return { y: y, m: +m[2], d: +m[1] }; }
+    if ((m = /^(\d{1,2})[-.\/ ]([A-Za-z]{3})[A-Za-z]*[-.\/ ](\d{2,4})$/.exec(t))) { var y2 = +m[3]; if (y2 < 100) y2 += 2000; return MON[m[2].toUpperCase()] ? { y: y2, m: MON[m[2].toUpperCase()], d: +m[1] } : null; }
+    if ((m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t))) return { y: +m[1], m: +m[2], d: +m[3] };
+    return null;
+  }
+  function val(v) { // number, text, or null for blanks / Excel errors
+    if (v == null) return null;
+    if (isNum(v)) return v;
+    var t = T(v); if (t === '' || /^#/.test(t)) return null;
+    var n = t.replace(/,/g, ''); if (/^-?\d+(\.\d+)?(E-?\d+)?$/i.test(n)) return parseFloat(n);
+    return t;
+  }
+  function normProduct(p) {
+    var t = U(p).replace(/\s+/g, '');
+    if (t === 'CLO' || t === 'C' || t === 'LUMP' || t === 'LUMPS') return 'CLO';
+    if (/^C\/?F/.test(t) || /^CR/.test(t)) return 'C/F';
+    if (/^S\/?F/.test(t) || /^SC/.test(t)) return 'S/F';
+    return null;
+  }
+
+  // rows: 2D array (sheet_to_json header:1 raw, or pasted TSV). Returns samples.
+  function parseScreen(rows) {
+    var base = 0, hdrRow = -1;
+    for (var r = 0; r < Math.min(rows.length, 12) && hdrRow < 0; r++) {
+      var R = rows[r] || [];
+      for (var c = 0; c < Math.min(R.length, 10); c++) if (U(R[c]) === 'SHIFT' && R.some(function (v) { return U(v) === '+50MM'; })) { hdrRow = r; base = c - 1; break; }
+    }
+    var out = [], bad = 0, seen = {};
+    for (var i = hdrRow + 1; i < rows.length; i++) {
+      var R2 = rows[i] || [];
+      var sid = U(R2[base + 2]); if (!sid) continue;
+      var d = toDate(R2[base]);
+      var prod = normProduct(R2[base + 3]);
+      if (!d || !prod) { if (/^[A-Z]{1,3}-?\d+/.test(sid)) bad++; continue; }
+      var cells = []; // SR columns F.. (index 0 = F) ← screen G..
+      for (var c2 = base + 6; c2 < base + 56; c2++) cells.push(val(R2[c2]));
+      var s = { date: d.y + '-' + pad(d.m) + '-' + pad(d.d), serial: serialFromYMD(d.y, d.m, d.d), shift: U(R2[base + 1]), sample: sid, product: prod,
+        customer: U(R2[base + 5]), cells: cells, src: i + 1 };
+      if (seen[sid]) { seen[sid].dup = true; }
+      seen[sid] = s; out.push(s);
+    }
+    return { samples: out, skipped: bad, hasHeader: hdrRow >= 0 };
+  }
+  function parseTSV(text) {
+    return String(text || '').replace(/\r/g, '').split('\n').map(function (l) { return l.split('\t'); });
+  }
+
+  // existing SR sheet content from SheetJS workbook
+  function readSR(XLSX, wb) {
+    var out = {};
+    ['SR CLO', 'SR IOF'].forEach(function (nm) {
+      var sn = wb.SheetNames.filter(function (n) { return U(n) === nm; })[0]; if (!sn) return;
+      var ws = wb.Sheets[sn], rg = XLSX.utils.decode_range(ws['!ref']);
+      var a = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null, blankrows: true });
+      var info = { name: sn, bySample: {}, last: 4, customers: {} };
+      for (var i = 0; i < a.length; i++) {
+        var R = a[i] || [], sid = U(R[2]), row = rg.s.r + i + 1;
+        if (row < 5 || !sid || sid === 'NUMBER') continue;
+        info.bySample[sid] = { row: row, cells: R.slice(5, 55).map(val), date: toDate(R[0]), customer: U(R[4]) };
+        if (U(R[4])) info.customers[U(R[4])] = 1;
+        if (row > info.last) info.last = row;
+      }
+      out[nm] = info;
+    });
+    return out;
+  }
+
+  // CLO / IOF rows that point to SR rows: from the sheet XML (formula in column A)
+  function linkMap(xml, srName) {
+    var esc = srName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('<c r="A(\\d+)"[^>]*>\\s*<f>[^<]*?\'' + esc + '\'!A(\\d+)', 'g'), m, map = {}, max = 0;
+    while ((m = re.exec(xml))) { map[+m[2]] = +m[1]; if (+m[2] > max) max = +m[2]; }
+    return { map: map, maxSR: max };
+  }
+
+  function plan(scr, sr, links, nameMap, opts) {
+    var P = { add: [], fill: [], diff: [], issues: [], perSheet: {}, links: links, srLast: {} }, month = opts.month;
+    Object.keys(sr).forEach(function (k) { P.srLast[k] = sr[k].last; });
+    var take = scr.samples.filter(function (s) { return s.date.slice(0, 7) === month; });
+    var dups = take.filter(function (s) { return s.dup; }).map(function (s) { return s.sample; });
+    if (dups.length) P.issues.push({ lvl: 'warn', msg: 'Sample number(s) appear more than once in the screen report: ' + dups.join(', ') + ' — the last one is used' });
+    var uniq = {}; take.forEach(function (s) { uniq[s.sample] = s; }); take = Object.keys(uniq).map(function (k) { return uniq[k]; });
+    var SO = { A: 1, B: 2, C: 3 };
+    take.sort(function (a, b) { return a.date.localeCompare(b.date) || (SO[a.shift] || 9) - (SO[b.shift] || 9) || a.sample.localeCompare(b.sample, undefined, { numeric: true }); });
+    ['SR CLO', 'SR IOF'].forEach(function (nm) {
+      var info = sr[nm]; if (!info) { P.issues.push({ lvl: 'err', msg: 'Sheet "' + nm + '" not found in the database' }); return; }
+      var isClo = nm === 'SR CLO';
+      var mine = take.filter(function (s) { return isClo ? s.product === 'CLO' : s.product !== 'CLO'; });
+      var L = links[nm] || { map: {}, maxSR: 0 }, next = info.last + 1, room = L.maxSR ? Math.max(0, L.maxSR - info.last) : Infinity, added = 0, waiting = [];
+      // also samples already in the OTHER SR sheet are not new
+      mine.forEach(function (s) {
+        var ex = info.bySample[s.sample];
+        var other = sr[isClo ? 'SR IOF' : 'SR CLO'];
+        if (!ex && other && other.bySample[s.sample]) { P.issues.push({ lvl: 'warn', msg: s.sample + ' is ' + s.product + ' in the screen report but sits in ' + (isClo ? 'SR IOF' : 'SR CLO') + ' — left alone' }); return; }
+        var mapped = nameMap[s.customer];
+        if (mapped === '__SKIP__') { if (!ex) P.skipped = (P.skipped || 0) + 1; return; }
+        var cust = mapped && mapped !== '__KEEP__' ? mapped : s.customer;
+        if (!ex) {
+          if (added >= room) { waiting.push(s.sample); return; }
+          var row = next++; added++;
+          P.add.push({ sheet: nm, row: row, linked: L.map[row] || null, s: s, customer: cust });
+          return;
+        }
+        // existing sample: fill blanks, list differences
+        s.cells.forEach(function (v, k) {
+          if (v == null || typeof v !== 'number') return;
+          var old = ex.cells[k], col = colL(5 + k);
+          if (old == null || old === '') P.fill.push({ sheet: nm, row: ex.row, linked: L.map[ex.row] || null, col: col, v: v, sample: s.sample });
+          else if (typeof old === 'number' && Math.abs(old - v) > 0.011) P.diff.push({ sheet: nm, row: ex.row, linked: L.map[ex.row] || null, col: col, v: v, old: old, sample: s.sample, apply: !!opts.overwrite });
+        });
+      });
+      if (waiting.length) P.issues.push({ lvl: 'err', msg: nm.replace('SR ', '') + ' sheet has formula rows for only ' + room + ' more sample(s); ' + waiting.length + ' sample(s) wait (' + waiting.slice(0, 6).join(', ') + (waiting.length > 6 ? '…' : '') + '). In Excel, select the last formula row of the ' + nm.replace('SR ', '') + ' sheet and drag it down, save, then import again.' });
+      P.perSheet[nm] = { added: added, room: room, waiting: waiting.length };
+    });
+    return P;
+  }
+
+  // ---------- XML editing ----------
+  function xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function cellXml(ref, s, v, f) {
+    var sa = s ? ' s="' + s + '"' : '';
+    if (f) { // formula cell: keep formula, set cached value
+      if (v == null) return '<c r="' + ref + '"' + sa + '>' + f + '</c>';
+      return typeof v === 'number' ? '<c r="' + ref + '"' + sa + '>' + f + '<v>' + v + '</v></c>' : '<c r="' + ref + '"' + sa + ' t="str">' + f + '<v>' + xmlEsc(v) + '</v></c>';
+    }
+    if (v == null) return '<c r="' + ref + '"' + sa + '/>';
+    if (typeof v === 'number') return '<c r="' + ref + '"' + sa + '><v>' + v + '</v></c>';
+    return '<c r="' + ref + '"' + sa + ' t="inlineStr"><is><t>' + xmlEsc(v) + '</t></is></c>';
+  }
+  function putCell(rowXml, col, row, v, tmplS, cacheOnly) {
+    var ref = col + row, re = new RegExp('<c r="' + ref + '"(?:\\s[^>]*?)?(?:/>|>[\\s\\S]*?</c>)'), m = re.exec(rowXml);
+    var s = m ? (/\ss="(\d+)"/.exec(m[0]) || [])[1] : tmplS;
+    var f = m ? (/<f\b[^>]*\/>|<f\b[^>]*>[\s\S]*?<\/f>/.exec(m[0]) || [])[0] : null;
+    if (cacheOnly && !f) return rowXml; // only update formula caches
+    var cx = cellXml(ref, s, v, cacheOnly ? f : null);
+    if (m) return rowXml.slice(0, m.index) + cx + rowXml.slice(m.index + m[0].length);
+    if (cacheOnly) return rowXml;
+    var cre = /<c r="([A-Z]+)\d+"/g, mm, pos = -1;
+    while ((mm = cre.exec(rowXml))) if (colN(mm[1]) > colN(col)) { pos = mm.index; break; }
+    if (pos < 0) pos = rowXml.lastIndexOf('</row>');
+    return rowXml.slice(0, pos) + cx + rowXml.slice(pos);
+  }
+  // edits: {row: {cells:{COL:v}, cacheOnly}}
+  function editSheet(xml, edits, tmplStyles) {
+    var rows = Object.keys(edits).map(Number).sort(function (a, b) { return a - b; }), parts = [], last = 0, maxRow = 0;
+    var sdEnd = xml.indexOf('</sheetData>');
+    rows.forEach(function (r) {
+      var e = edits[r], tag = '<row r="' + r + '"', i = xml.indexOf(tag, last), rowXml, end;
+      if (i >= 0 && i < sdEnd) {
+        var gt = xml.indexOf('>', i), sc = xml[gt - 1] === '/';
+        end = sc ? gt + 1 : xml.indexOf('</row>', gt) + 6;
+        rowXml = sc ? xml.slice(i, gt - 1) + '></row>' : xml.slice(i, end);
+      } else {
+        if (e.cacheOnly) return;
+        // new row: insert before the first row with a higher number
+        var rre = /<row r="(\d+)"/g, mm; rre.lastIndex = last; i = -1;
+        while ((mm = rre.exec(xml))) { if (mm.index > sdEnd) break; if (+mm[1] > r) { i = mm.index; break; } }
+        if (i < 0) i = sdEnd;
+        end = i; rowXml = '<row r="' + r + '"></row>';
+      }
+      Object.keys(e.cells).sort(function (a, b) { return colN(a) - colN(b); }).forEach(function (c) { rowXml = putCell(rowXml, c, r, e.cells[c], tmplStyles && tmplStyles[c], e.cacheOnly); });
+      parts.push(xml.slice(last, i), rowXml); last = end; if (r > maxRow) maxRow = r;
+    });
+    parts.push(xml.slice(last));
+    var out = parts.join('');
+    // widen the dimension if new rows were added below it
+    out = out.replace(/<dimension ref="([A-Z]+\d+):([A-Z]+)(\d+)"\/>/, function (m, a, c, n) { return '<dimension ref="' + a + ':' + c + Math.max(+n, maxRow) + '"/>'; });
+    return out;
+  }
+  function rowStyles(xml, r) {
+    var i = xml.indexOf('<row r="' + r + '"'); if (i < 0) return {};
+    var j = xml.indexOf('</row>', i), seg = xml.slice(i, j), re = /<c r="([A-Z]+)\d+"[^>]*?\ss="(\d+)"/g, m, o = {};
+    while ((m = re.exec(seg))) o[m[1]] = m[2];
+    return o;
+  }
+  // map linked-sheet column → SR column from formulas of one linked row
+  function linkedCols(xml, row, srName) {
+    var i = xml.indexOf('<row r="' + row + '"'); if (i < 0) return {};
+    var j = xml.indexOf('</row>', i), seg = xml.slice(i, j), esc = srName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var re = new RegExp('<c r="([A-Z]+)\\d+"[^>]*>\\s*<f>[^<]*?\'' + esc + '\'!([A-Z]+)\\d+', 'g'), m, o = {};
+    while ((m = re.exec(seg))) o[m[1]] = m[2];
+    return o;
+  }
+
+  // Writes the plan. Returns Promise<{bytes}>
+  function apply(JSZip, bytes, P, paths) {
+    return JSZip.loadAsync(bytes).then(function (zip) {
+      var jobs = {};
+      function get(p) { return jobs[p] || (jobs[p] = zip.file(p).async('string')); }
+      var srEdits = { 'SR CLO': {}, 'SR IOF': {} }, linkEdits = { 'SR CLO': {}, 'SR IOF': {} }, srVals = { 'SR CLO': {}, 'SR IOF': {} };
+      P.add.forEach(function (a) {
+        var c = { A: a.s.serial, B: a.s.shift, C: a.s.sample, D: a.s.product, E: a.customer };
+        a.s.cells.forEach(function (v, k) { c[colL(5 + k)] = v; });
+        srEdits[a.sheet][a.row] = { cells: c }; srVals[a.sheet][a.row] = c;
+      });
+      P.fill.concat(P.diff.filter(function (d) { return d.apply; })).forEach(function (f) {
+        var e = srEdits[f.sheet][f.row] || (srEdits[f.sheet][f.row] = { cells: {} }); e.cells[f.col] = f.v;
+        (srVals[f.sheet][f.row] = srVals[f.sheet][f.row] || {})[f.col] = f.v;
+      });
+      var linkName = { 'SR CLO': 'CLO', 'SR IOF': 'IOF' };
+      return Promise.all(['SR CLO', 'SR IOF'].map(function (nm) {
+        var rowsTouched = Object.keys(srEdits[nm]); if (!rowsTouched.length) return null;
+        var p = paths[nm], lp = paths[linkName[nm]];
+        return Promise.all([get(p), lp ? get(lp) : null]).then(function (xs) {
+          var srXml = xs[0], lxml = xs[1];
+          var tmpl = rowStyles(srXml, P.srLast[nm]);
+          zip.file(p, editSheet(srXml, srEdits[nm], tmpl), { createFolders: false });
+          if (lxml) {
+            var le = {};
+            rowsTouched.forEach(function (r) {
+              var lr = (P.links[nm].map || {})[r]; if (!lr) return;
+              var cols = linkedCols(lxml, lr, nm), vals = srVals[nm][r], cells = {};
+              Object.keys(cols).forEach(function (lc) { if (cols[lc] in vals) cells[lc] = vals[cols[lc]]; });
+              le[lr] = { cells: cells, cacheOnly: true };
+            });
+            zip.file(lp, editSheet(lxml, le, null), { createFolders: false });
+          }
+        });
+      })).then(function () {
+        return zip.file('xl/workbook.xml').async('string').then(function (wx) {
+          if (/<calcPr\b/.test(wx)) wx = wx.replace(/<calcPr\b([^>]*?)(\/?)>/, function (m, at, sl) { at = at.replace(/\sfullCalcOnLoad="[^"]*"/, ''); return '<calcPr' + at + ' fullCalcOnLoad="1"' + sl + '>'; });
+          zip.file('xl/workbook.xml', wx, { createFolders: false });
+        });
+      }).then(function () { return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } }); })
+        .then(function (u8) { return { bytes: u8 }; });
+    });
+  }
+  // sheet name → xml path
+  function sheetPaths(JSZip, bytes) {
+    return JSZip.loadAsync(bytes).then(function (zip) {
+      return Promise.all([zip.file('xl/workbook.xml').async('string'), zip.file('xl/_rels/workbook.xml.rels').async('string')]).then(function (a) {
+        var rels = {}, m, re = /<Relationship\b[^>]*>/g;
+        while ((m = re.exec(a[1]))) { var id = /Id="([^"]+)"/.exec(m[0]), tg = /Target="([^"]+)"/.exec(m[0]); if (id && tg) rels[id[1]] = tg[1]; }
+        var out = {}, sre = /<sheet\b[^>]*>/g;
+        while ((m = sre.exec(a[0]))) { var nm = /name="([^"]+)"/.exec(m[0]), rid = /r:id="([^"]+)"/.exec(m[0]); if (!nm || !rid || !rels[rid[1]]) continue; var t = rels[rid[1]]; out[nm[1].replace(/&amp;/g, '&')] = t.charAt(0) === '/' ? t.slice(1) : 'xl/' + t.replace(/^\.\//, ''); }
+        var links = {};
+        return Promise.all([['CLO', 'SR CLO'], ['IOF', 'SR IOF']].map(function (pr) {
+          var p = out[pr[0]]; if (!p) return null;
+          return zip.file(p).async('string').then(function (x) { links[pr[1]] = linkMap(x, pr[1]); });
+        })).then(function () { return { paths: out, links: links }; });
+      });
+    });
+  }
+
+  var API = { parseScreen: parseScreen, parseTSV: parseTSV, readSR: readSR, plan: plan, apply: apply, sheetPaths: sheetPaths, normProduct: normProduct, editSheet: editSheet, colL: colL };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.SCREEN = API;
+})(this);
+</script>
+<script>/* Lab chemical report → CLO / IOF chemistry columns of the Truck Dispatch Database. */
+(function (root) {
+  'use strict';
+  var KEYS = ['fe', 'sio2', 'al2o3', 'p', 'mn', 'k2o', 'tio2', 'loi'];
+  var LBL = { fe: 'Fe', sio2: 'SiO2', al2o3: 'Al2O3', p: 'P', mn: 'Mn', k2o: 'K2O', tio2: 'TiO2', loi: 'LOI' };
+  function T(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+  function U(s) { return T(s).toUpperCase(); }
+  function num(v) { if (typeof v === 'number' && isFinite(v)) return v; var t = T(v).replace(/,/g, ''); if (t === '' || /^#/.test(t)) return null; var n = parseFloat(t); return isFinite(n) && /^-?\d*\.?\d+(E-?\d+)?$/i.test(t) ? n : null; }
+  // "DK-2533", "DK 2549", "dk2527" → "DK2533"
+  function normId(s) { var m = /^([A-Z]{1,4})\s*[-\/ ]?\s*(\d{2,6})$/.exec(U(s)); return m ? m[1] + m[2] : U(s).replace(/[\s-]/g, ''); }
+
+  // rows: 2D array from an upload (sheet_to_json header:1) or a paste (TSV); header row required
+  function parseLab(rows) {
+    var hr = -1, cols = {};
+    for (var r = 0; r < Math.min(rows.length, 15) && hr < 0; r++) {
+      var R = rows[r] || [], c = {};
+      R.forEach(function (v, i) {
+        var k = U(v).replace(/[\s_]+/g, '');
+        if ((k === 'SAMPLEID' || k === 'SAMPLENO' || k === 'SAMPLENUMBER' || k === 'SAMPLE') && c.id == null) c.id = i;
+        if (k === 'STATUS' && c.status == null) c.status = i;
+        if (k === 'REPORTEDON' && c.rep == null) c.rep = i;
+        var ck = { FE: 'fe', SIO2: 'sio2', AL2O3: 'al2o3', P: 'p', MN: 'mn', K2O: 'k2o', TIO2: 'tio2', LOI: 'loi' }[k];
+        if (ck && c[ck] == null) c[ck] = i;
+      });
+      if (c.id != null && c.fe != null) { hr = r; cols = c; }
+    }
+    if (hr < 0) throw new Error('Header row with SAMPLE_ID and Fe not found — copy the report including its header row');
+    var res = {}, other = 0, dups = [], n = 0;
+    for (var i = hr + 1; i < rows.length; i++) {
+      var R2 = rows[i] || [], raw = T(R2[cols.id]); if (!raw) continue;
+      var id = normId(raw);
+      if (!/^DK\d+$/.test(id)) { other++; continue; }
+      var v = {}, any = false;
+      KEYS.forEach(function (k) { if (cols[k] != null) { v[k] = num(R2[cols[k]]); if (v[k] != null) any = true; } });
+      if (!any) continue;
+      n++;
+      var st = cols.status != null ? T(R2[cols.status]) : '', rep = cols.rep != null ? R2[cols.rep] : null;
+      var repv = rep instanceof Date ? rep.getTime() : (typeof rep === 'number' ? rep : Date.parse(rep) || 0);
+      var rec = { id: id, raw: raw, v: v, status: st, rep: repv };
+      if (res[id]) { dups.push(id); if (rec.rep < res[id].rep) continue; }
+      res[id] = rec;
+    }
+    return { results: res, count: n, other: other, dups: dups };
+  }
+  function merge(a, b) { // keep the later report per sample
+    var out = {}; [a, b].forEach(function (x) { if (!x) return; Object.keys(x).forEach(function (k) { if (!out[k] || x[k].rep >= out[k].rep) out[k] = x[k]; }); }); return out;
+  }
+
+  // writes edits [{sheet,row,cells:{H:v}}] — cells with formulas are left alone and reported
+  function apply(JSZip, bytes, edits, paths, editSheet) {
+    return JSZip.loadAsync(bytes).then(function (zip) {
+      var by = {}; edits.forEach(function (e) { (by[e.sheet] = by[e.sheet] || {})[e.row] = { cells: e.cells }; });
+      var skipped = [];
+      return Promise.all(Object.keys(by).map(function (sh) {
+        var p = paths[sh]; if (!p) throw new Error('Sheet ' + sh + ' not found');
+        return zip.file(p).async('string').then(function (x) {
+          Object.keys(by[sh]).forEach(function (r) {
+            var i = x.indexOf('<row r="' + r + '"'), j = i < 0 ? -1 : x.indexOf('</row>', i), seg = i < 0 ? '' : x.slice(i, j);
+            var cells = by[sh][r].cells;
+            Object.keys(cells).forEach(function (c) {
+              if (new RegExp('<c r="' + c + r + '"[^>]*>\\s*<f[\\s>/]').test(seg)) { skipped.push(sh + '!' + c + r); delete cells[c]; }
+            });
+          });
+          zip.file(p, editSheet(x, by[sh], null), { createFolders: false });
+        });
+      })).then(function () {
+        return zip.file('xl/workbook.xml').async('string').then(function (wx) {
+          if (/<calcPr\b/.test(wx)) wx = wx.replace(/<calcPr\b([^>]*?)(\/?)>/, function (m, at, sl) { at = at.replace(/\sfullCalcOnLoad="[^"]*"/, ''); return '<calcPr' + at + ' fullCalcOnLoad="1"' + sl + '>'; });
+          zip.file('xl/workbook.xml', wx, { createFolders: false });
+        });
+      }).then(function () { return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 6 } }); })
+        .then(function (u8) { return { bytes: u8, skipped: skipped }; });
+    });
+  }
+  var API = { KEYS: KEYS, LBL: LBL, normId: normId, parseLab: parseLab, merge: merge, apply: apply, num: num };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.CHEM = API;
+})(this);
+</script>
 <script>
 (function(){
 'use strict';
@@ -1263,11 +1785,12 @@ function loadBytes(u8,name,o){
     try{
       var wb=XLSX.read(u8,{type:'array',cellDates:false,cellFormula:false,cellStyles:false,cellHTML:false});
       db=CQC.parseDB(XLSX,wb);
-      db.fileName=name; db.raw=u8; db.dbr=SHIFT.readDbRows(XLSX,wb);
+      db.fileName=name; db.raw=u8; db.dbr=SHIFT.readDbRows(XLSX,wb); db.sr=SCREEN.readSR(XLSX,wb);
       db.fromLinked=!!o.linked; db.linkedStamp=o.stamp||null;
       render();
       if(!o.keepReports){shiftReps=[];}
-      replan(); if(typeof showLinked==='function') showLinked();
+      replan(); scReplan(); buildChem(false); if(typeof showLinked==='function') showLinked();
+      updateNav(); showPage(curPage);
       var w=db.warnings.slice();
       if(db.CLOskipped) w.push(db.CLOskipped+' CLO row(s) with quantity but no valid date/destination were skipped.');
       if(db.IOFskipped) w.push(db.IOFskipped+' IOF row(s) with quantity but no valid date/destination were skipped.');
@@ -1283,7 +1806,7 @@ function custObj(code){
 }
 
 function render(){
-  $('app').classList.remove('hidden');$('bar').classList.remove('hidden');
+  $('app').classList.remove('hidden');
   var mk=db.month, mon=CQC.MON[+mk.slice(5,7)-1]+'-'+mk.slice(2,4);
   var t={CLO:[0,0],IOF:[0,0]}, ni=0, ne=0;
   Object.keys(db.customers).forEach(function(k){var c=db.customers[k];t.CLO[0]+=c.CLO.trips;t.CLO[1]+=c.CLO.qty;t.IOF[0]+=c.IOF.trips;t.IOF[1]+=c.IOF.qty;(custObj(k).type==='Internal'?ni++:ne++);});
@@ -1413,7 +1936,7 @@ $('onlyDay').onchange=drawTable;
 $('selAll').onclick=function(){rows.forEach(function(r){if(visible(r))r.sel=true;});drawTable();};
 $('selNone').onclick=function(){rows.forEach(function(r){if(visible(r))r.sel=false;});drawTable();};
 function chosen(){return rows.filter(function(r){return r.sel&&visible(r);});}
-function updSel(){var n=chosen().length;$('selInfo').textContent=n+' workbook'+(n===1?'':'s')+' selected';$('dlZip').disabled=!n;$('saveDir').disabled=!n;drawMail();}
+function updSel(){var n=chosen().length;$('selInfo').textContent=n+' workbook'+(n===1?'':'s')+' selected';$('dlZip').disabled=!n;$('saveDir').disabled=!n;if(curPage==='mails')drawMail();updateNav();}
 
 function opts(){
   var cd=$('certDate').value, mk=db.month;
@@ -1780,7 +2303,7 @@ function replan(errs){
   var used={}; reps.forEach(function(r){used[r.type+'|'+r.date]=r;});
   var html='';
   if(errs&&errs.length) html+='<div class="msg err">'+errs.map(esc).join('<br>')+'</div>';
-  if(!shiftReps.length){$('srBody').innerHTML=html;$('srApply').disabled=true;$('srSaveLinked').disabled=true;shiftPlan=null;return;}
+  if(!shiftReps.length){$('srBody').innerHTML=html;$('srApply').disabled=true;$('srSaveLinked').disabled=true;shiftPlan=null;if(typeof updateNav==='function')updateNav();return;}
   // reports list
   html+='<table class="mini"><tr><th>Report</th><th>Date</th><th>Mail</th><th>Sent</th><th class="n">On-date trips</th><th class="n">On-date t</th><th></th></tr>';
   shiftReps.slice().sort(function(a,b){return (a.date+a.type).localeCompare(b.date+b.type);}).forEach(function(r){
@@ -1796,7 +2319,7 @@ function replan(errs){
   var outNames=Object.keys(map).filter(function(k){return k!=='__TSM__';});
   if(outNames.length){
     var dests=Object.keys(db.dbr.dests).sort();
-    html+='<h3>Customer names (outsales report → database)</h3><table class="mini nm"><tr><th>Name in report</th><th>Destination in database</th></tr>';
+    html+='<h3>Customer names (outsales report → database) <span class="muted">— two report names can point to the same customer (e.g. MGM IRON → MGM); their figures are then added together</span></h3><table class="mini nm"><tr><th>Name in report</th><th>Destination in database</th></tr>';
     outNames.sort().forEach(function(n){
       html+='<tr><td>'+esc(n)+'</td><td><select data-n="'+esc(n)+'" class="'+(map[n]?'':'unm')+'"><option value="">— not in database —</option>'+dests.map(function(d){return '<option'+(d===map[n]?' selected':'')+'>'+esc(d)+'</option>';}).join('')+'</select></td></tr>';
     });
@@ -1827,6 +2350,7 @@ function replan(errs){
   var nApply=P.writes.filter(function(w){return w.apply;}).length;
   $('srApply').disabled=!nApply; $('srApply').textContent=nApply?'Write '+nApply+' entr'+(nApply>1?'ies':'y')+' & download database':'Nothing new to write';
   $('srSaveLinked').disabled=!nApply||!linked.handle||!db.fromLinked;
+  if(typeof updateNav==='function') updateNav();
 }
 $('srBody').addEventListener('change',function(e){
   var s=e.target; if(!s.dataset||s.dataset.n==null) return;
@@ -1839,22 +2363,36 @@ function applyPlan(){
   return SHIFT.patchXlsx(JSZip,db.raw,db.dbr,P.writes).then(function(res){
     if(res.fails.length) throw new Error('Rows not found in the file: '+res.fails.join(', '));
     var n=P.writes.filter(function(w){return w.apply;}).length;
-    return {bytes:res.bytes,n:n,prev:prev};
+    return {bytes:res.bytes,n:n,prev:prev,what:'quantity entr'+(n>1?'ies':'y')};
   });
 }
-function afterWrite(res,where){
+// shared by the screen-report and shift-report sections
+function finishWrite(res,where,stamp){
   undoBytes=res.prev;
-  loadBytes(res.bytes,db.fileName,{keepReports:true,linked:db.fromLinked,stamp:db.linkedStamp,
-    note:'✔ '+res.n+' entr'+(res.n>1?'ies':'y')+' written '+where+'. Certificates below now use the updated quantities; Excel recalculates formulas and refreshes the pivots when the file is opened.'});
-  $('srUndo').classList.toggle('hidden',!linked.handle);
+  loadBytes(res.bytes,db.fileName,{keepReports:true,linked:db.fromLinked,stamp:stamp||db.linkedStamp,
+    note:'✔ '+(res.n?res.n+' ':'')+res.what+' written '+where+'. Everything below now uses the updated file; Excel recalculates formulas and refreshes the pivots when the file is opened.'});
+  $('srUndo').classList.toggle('hidden',!(linked.handle&&db.fromLinked));
 }
-$('srApply').onclick=function(){
-  var b=this; b.disabled=true;
-  applyPlan().then(function(res){
-    saveBlob(new Blob([res.bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),db.fileName.replace(/(\.xlsx)?$/i,'.xlsx'));
-    afterWrite(res,'— updated database downloaded');
-  }).catch(function(e){console.error(e);status(esc(e.message||String(e)),'err');b.disabled=false;});
-};
+function runWrite(btn,producer,toLinked){
+  btn.disabled=true;
+  var p;
+  if(!toLinked){
+    p=producer().then(function(res){
+      saveBlob(new Blob([res.bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),db.fileName.replace(/(\.xlsx)?$/i,'.xlsx'));
+      finishWrite(res,'— updated database downloaded',null);
+    });
+  } else {
+    p=perm(linked.handle,'readwrite').then(function(){return linked.handle.getFile();}).then(function(f){
+      // re-read first so nobody's newer edits are overwritten
+      if(db.linkedStamp&&f.lastModified!==db.linkedStamp) throw new Error('The linked file changed since it was loaded (saved '+new Date(f.lastModified).toLocaleString('en-IN')+'). Click "Reload linked file" and check again before writing.');
+      return producer();
+    }).then(function(res){
+      return writeLinked(res.bytes).then(function(){return linked.handle.getFile();}).then(function(f){finishWrite(res,'to '+esc(linked.handle.name)+' — OneDrive will sync it',f.lastModified);});
+    });
+  }
+  return p.catch(function(e){console.error(e);status(esc(e.message||String(e)),'err');btn.disabled=false;});
+}
+$('srApply').onclick=function(){runWrite(this,applyPlan,false);};
 
 // ---------- linked file (OneDrive synced folder) ----------
 var linked={handle:null}, undoBytes=null;
@@ -1866,6 +2404,7 @@ function showLinked(){
   $('lkName').textContent=h?h.name:'not linked';
   $('lkOpen').classList.toggle('hidden',!h); $('lkUnlink').classList.toggle('hidden',!h);
   if(db&&shiftPlan) $('srSaveLinked').disabled=!h||!db.fromLinked||!shiftPlan.writes.some(function(w){return w.apply;});
+  if(typeof updateNav==='function') updateNav();
 }
 if(!window.showOpenFilePicker){ $('lkWrap').innerHTML='<span class="muted">Linking needs Microsoft Edge or Google Chrome. Use the file chooser above instead.</span>'; }
 else{
@@ -1894,16 +2433,7 @@ function writeLinked(bytes){
   return perm(h,'readwrite').then(function(){return h.createWritable();}).then(function(w){return w.write(bytes).then(function(){return w.close();});})
     .catch(function(e){ if(/NoModification|InvalidState|lock|in use/i.test((e.name||'')+(e.message||''))) throw new Error('Could not save — the file is probably open in Excel. Close it and try again.'); throw e; });
 }
-$('srSaveLinked').onclick=function(){
-  var b=this; b.disabled=true;
-  // re-read the linked file first so nobody's newer edits are overwritten
-  perm(linked.handle,'readwrite').then(function(){return linked.handle.getFile();}).then(function(f){
-    if(db.linkedStamp&&f.lastModified!==db.linkedStamp) throw new Error('The linked file changed since it was loaded (saved '+new Date(f.lastModified).toLocaleString('en-IN')+'). Click "Reload linked file" and check again before writing.');
-    return applyPlan();
-  }).then(function(res){
-    return writeLinked(res.bytes).then(function(){return linked.handle.getFile();}).then(function(f){afterWrite(res,'to '+esc(linked.handle.name)+' — OneDrive will sync it');db.linkedStamp=f.lastModified;});
-  }).catch(function(e){console.error(e);status(esc(e.message||String(e)),'err');b.disabled=false;});
-};
+$('srSaveLinked').onclick=function(){runWrite(this,applyPlan,true);};
 $('srUndo').onclick=function(){
   if(!undoBytes||!linked.handle) return;
   if(!confirm('Put back the version of '+linked.handle.name+' from before the last write?')) return;
@@ -1911,7 +2441,370 @@ $('srUndo').onclick=function(){
   writeLinked(u).then(function(){undoBytes=null;$('srUndo').classList.add('hidden');return openLinked();}).then(function(){status('Previous version restored.','ok');}).catch(function(e){status(esc(e.message),'err');});
 };
 
-var ALL_KEYS=['cqc_master_v1','cqc_opts_v1','cqc_mail_v1','cqc_namemap_v1','cqc_shiftopts_v1'];
+// ================= Screen Report → SR CLO / SR IOF =================
+var scrData=null, scrPlan=null, scrMeta=null, LS_SM='cqc_scrmap_v1';
+var scrMap=lsGet(LS_SM)||{};
+var sd=$('scDrop');
+sd.addEventListener('click',function(){$('scFile').click();});
+sd.addEventListener('dragover',function(e){e.preventDefault();sd.classList.add('over');});
+sd.addEventListener('dragleave',function(){sd.classList.remove('over');});
+sd.addEventListener('drop',function(e){e.preventDefault();sd.classList.remove('over');if(e.dataTransfer.files[0])readScreenFile(e.dataTransfer.files[0]);});
+$('scFile').addEventListener('change',function(){if(this.files[0])readScreenFile(this.files[0]);this.value='';});
+$('scPasteBtn').onclick=function(){
+  var t=$('scPaste').value; if(!t.trim()){toast('Paste the sheet first');return;}
+  try{ setScreen(SCREEN.parseScreen(SCREEN.parseTSV(t)),'pasted data'); $('scPaste').value=''; }catch(e){scMsg(esc(e.message),'err');}
+};
+$('scOver').addEventListener('change',function(){scReplan();});
+$('scMonth').addEventListener('change',function(){scReplan();});
+$('scClear').onclick=function(){scrData=null;scrPlan=null;scrMeta=null;$('scBody').innerHTML='';$('scInfo').textContent='';scButtons();};
+function scMsg(h,c){$('scBody').innerHTML='<div class="msg '+c+'">'+h+'</div>';}
+
+function readScreenFile(f){
+  scMsg('Reading <b>'+esc(f.name)+'</b> — large file, a few seconds …','ok');
+  f.arrayBuffer().then(function(b){
+    setTimeout(function(){
+      try{
+        var wb0=XLSX.read(new Uint8Array(b),{type:'array',bookSheets:true});
+        var name=wb0.SheetNames.filter(function(n){return /TRUCK\s*DES?S?PATCH/i.test(n);})[0];
+        var wb=XLSX.read(new Uint8Array(b),{type:'array',sheets:name?[name]:undefined,cellFormula:false,cellStyles:false,cellHTML:false});
+        var cands=name?[name]:wb.SheetNames, res=null, used='';
+        cands.some(function(n){var r=SCREEN.parseScreen(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));if(r.hasHeader&&r.samples.length){res=r;used=n;return true;}return false;});
+        if(!res) throw new Error('No sheet with the truck-despatch sample layout (SHIFT, Number, +50mm …) was found in '+f.name);
+        setScreen(res,f.name+' › '+used);
+      }catch(e){console.error(e);scMsg(esc(e.message||String(e)),'err');}
+    },20);
+  });
+}
+function setScreen(res,label){
+  if(!res.samples.length){scMsg('No sample rows found. Copy from column A of the sheet (including the header rows if you can).','err');return;}
+  scrData=res;
+  var months={}; res.samples.forEach(function(s){var m=s.date.slice(0,7);months[m]=(months[m]||0)+1;});
+  var dbm={}; if(db&&db.dbr) db.dbr.rows.forEach(function(r){dbm[r.date.slice(0,7)]=(dbm[r.date.slice(0,7)]||0)+1;});
+  var keys=Object.keys(months).sort().reverse();
+  var def=Object.keys(dbm).sort(function(a,b){return dbm[b]-dbm[a];})[0]||keys.filter(function(k){return months[k]>=10;})[0]||keys[0];
+  $('scMonth').innerHTML=keys.map(function(k){return '<option value="'+k+'"'+(k===def?' selected':'')+'>'+CQC.MON[+k.slice(5)-1]+'-'+k.slice(2,4)+' ('+months[k]+' samples)'+(months[k]<5?' — check dates':'')+'</option>';}).join('');
+  $('scInfo').textContent=label+' — '+res.samples.length+' samples'+(res.hasHeader?'':' (no header rows found: columns assumed to start at A)');
+  scReplan();
+}
+function scDests(){
+  var o={}; Object.keys(db.dbr.dests).forEach(function(d){o[d]=1;});
+  ['SR CLO','SR IOF'].forEach(function(k){if(db.sr&&db.sr[k])Object.keys(db.sr[k].customers).forEach(function(d){o[d]=1;});});
+  Object.keys(master).forEach(function(d){o[d]=1;});
+  return Object.keys(o).sort();
+}
+function scReplan(){
+  scButtons();
+  if(!scrData||!db||!db.sr) return;
+  var month=$('scMonth').value;
+  var go=function(){
+    var inMonth=scrData.samples.filter(function(s){return s.date.slice(0,7)===month;});
+    var names={}; inMonth.forEach(function(s){names[s.customer]=(names[s.customer]||0)+1;});
+    var dests=scDests(), saved={};
+    Object.keys(scrMap).forEach(function(k){saved[k]=scrMap[k];});
+    var auto=SHIFT.autoMap(Object.keys(names),dests,{},true), map={};
+    Object.keys(names).forEach(function(n){map[n]=saved[n]!=null?saved[n]:(auto[n]||'__KEEP__');});
+    var P=SCREEN.plan(scrData,db.sr,scrMeta.links,map,{month:month,overwrite:$('scOver').checked});
+    scrPlan=P;
+    var h='';
+    var nC=P.add.filter(function(a){return a.sheet==='SR CLO';}).length, nI=P.add.length-nC;
+    h+='<div class="stats" style="margin-top:10px">'+
+      '<div class="stat"><div class="k">New CLO samples</div><div class="v">'+nC+'</div><div class="s">'+roomTxt(P.perSheet['SR CLO'])+'</div></div>'+
+      '<div class="stat"><div class="k">New IOF samples</div><div class="v">'+nI+'</div><div class="s">'+roomTxt(P.perSheet['SR IOF'])+'</div></div>'+
+      '<div class="stat"><div class="k">Blanks to fill</div><div class="v">'+P.fill.length+'</div><div class="s">results added since the sample was entered</div></div>'+
+      '<div class="stat"><div class="k">Different values</div><div class="v">'+P.diff.length+'</div><div class="s">'+($('scOver').checked?'will be overwritten':'kept as in the database')+'</div></div>'+
+      (P.skipped?'<div class="stat"><div class="k">Skipped</div><div class="v">'+P.skipped+'</div><div class="s">names set to "skip"</div></div>':'')+'</div>';
+    if(P.issues.length) h+='<div class="msg '+(P.issues.some(function(i){return i.lvl==='err';})?'err':'warn')+'">'+P.issues.map(function(i){return (i.lvl==='err'?'⛔ ':'⚠ ')+esc(i.msg);}).join('<br>')+'</div>';
+    // names
+    var nm=Object.keys(names).sort(function(a,b){return names[b]-names[a];});
+    h+='<h3>Customer names (screen report → database)</h3><div style="max-height:260px;overflow:auto"><table class="mini"><tr><th>Name in screen report</th><th class="n">Samples</th><th>Write as</th></tr>';
+    nm.forEach(function(n){
+      var v=map[n], cls=v==='__KEEP__'&&dests.indexOf(n)<0?'unm':'';
+      h+='<tr><td>'+esc(n)+'</td><td class="n">'+names[n]+'</td><td><select data-sn="'+esc(n)+'" class="'+cls+'">'+
+        '<option value="__KEEP__"'+(v==='__KEEP__'?' selected':'')+'>'+(dests.indexOf(n)>=0?esc(n):'keep as written: '+esc(n)+' (new name)')+'</option>'+
+        '<option value="__SKIP__"'+(v==='__SKIP__'?' selected':'')+'>— skip (not a dispatch sample) —</option>'+
+        dests.filter(function(d){return d!==n;}).map(function(d){return '<option'+(d===v?' selected':'')+'>'+esc(d)+'</option>';}).join('')+'</select></td></tr>';
+    });
+    h+='</table></div>';
+    // new samples
+    if(P.add.length){
+      h+='<h3>New samples to add</h3><div style="max-height:300px;overflow:auto"><table class="mini"><tr><th>Date</th><th>Shift</th><th>Sample</th><th>Type</th><th>Customer</th><th>Goes to</th><th class="n">Moist %</th><th class="n">T.I %</th></tr>';
+      P.add.forEach(function(a){
+        var c=a.s.cells; // index 0 = SR col F
+        var moist=c[33-5]!=null?c[33-5]:null, ti=c[30-5];
+        h+='<tr><td>'+CQC.fmtKey(a.s.date)+'</td><td>'+a.s.shift+'</td><td>'+esc(a.s.sample)+'</td><td>'+a.s.product+'</td><td>'+esc(a.customer)+(a.customer!==a.s.customer?' <span class="muted">('+esc(a.s.customer)+')</span>':'')+'</td><td class="fn">'+a.sheet+'!'+a.row+(a.linked?' → '+a.sheet.replace('SR ','')+'!'+a.linked:'')+'</td><td class="n">'+(typeof moist==='number'?moist.toFixed(1):'–')+'</td><td class="n">'+(typeof ti==='number'?ti.toFixed(2):'–')+'</td></tr>';
+      });
+      h+='</table></div>';
+    }
+    if(P.diff.length){
+      h+='<h3>Values that differ from the database <span class="muted">— screen report value shown; database kept unless "Overwrite" is ticked</span></h3><div style="max-height:220px;overflow:auto"><table class="mini"><tr><th>Sample</th><th>Cell</th><th class="n">Database</th><th class="n">Screen report</th></tr>';
+      P.diff.forEach(function(d){h+='<tr><td>'+esc(d.sample)+'</td><td class="fn">'+d.sheet+'!'+d.col+d.row+'</td><td class="n">'+(+d.old.toFixed(3))+'</td><td class="n">'+(+d.v.toFixed(3))+'</td></tr>';});
+      h+='</table></div>';
+    }
+    $('scBody').innerHTML=h; scButtons();
+  };
+  if(scrMeta&&scrMeta.raw===db.raw) go();
+  else SCREEN.sheetPaths(JSZip,db.raw).then(function(m){scrMeta={raw:db.raw,paths:m.paths,links:m.links};go();}).catch(function(e){scMsg(esc(e.message),'err');});
+}
+function roomTxt(ps){if(!ps)return '';return (ps.room===Infinity?'':ps.room+' free formula row'+(ps.room===1?'':'s'))+(ps.waiting?' · <b style="color:var(--bad)">'+ps.waiting+' waiting</b>':'');}
+$('scBody').addEventListener('change',function(e){var s=e.target;if(!s.dataset||s.dataset.sn==null)return;scrMap[s.dataset.sn]=s.value;lsSet(LS_SM,scrMap);scReplan();});
+function scCount(){var P=scrPlan;if(!P)return 0;return P.add.length+P.fill.length+P.diff.filter(function(d){return d.apply;}).length;}
+function scButtons(){
+  var n=scCount();
+  $('scApply').disabled=!n; $('scApply').textContent=n?'Write '+n+' change'+(n>1?'s':'')+' & download database':'Nothing to write';
+  $('scSaveLinked').disabled=!n||!linked.handle||!db||!db.fromLinked;
+  if(typeof updateNav==='function'&&db) updateNav();
+}
+function applyScreen(){
+  var P=scrPlan; if(!P||!scCount()) return Promise.reject(new Error('Nothing to write'));
+  var prev=db.raw, n=P.add.length;
+  return SCREEN.apply(JSZip,db.raw,P,scrMeta.paths).then(function(res){
+    var parts=[]; if(n)parts.push(n+' new sample'+(n>1?'s':'')); if(P.fill.length)parts.push(P.fill.length+' blank cell'+(P.fill.length>1?'s':'')+' filled');
+    var nd=P.diff.filter(function(d){return d.apply;}).length; if(nd)parts.push(nd+' value'+(nd>1?'s':'')+' updated');
+    return {bytes:res.bytes,prev:prev,n:'',what:parts.join(', ')};
+  });
+}
+$('scApply').onclick=function(){runWrite(this,applyScreen,false);};
+$('scSaveLinked').onclick=function(){runWrite(this,applyScreen,true);};
+
+// ================= chemical analysis → CLO / IOF =================
+var labRes={}, labInfo=[], chemRows=[], chemRaw=null, chemTab='CLO', chemShow='missing';
+$('chFile').addEventListener('change',function(){Array.prototype.forEach.call(this.files,readLabFile);this.value='';});
+var cd2=$('chDrop');
+cd2.addEventListener('click',function(){$('chFile').click();});
+cd2.addEventListener('dragover',function(e){e.preventDefault();cd2.classList.add('over');});
+cd2.addEventListener('dragleave',function(){cd2.classList.remove('over');});
+cd2.addEventListener('drop',function(e){e.preventDefault();cd2.classList.remove('over');Array.prototype.forEach.call(e.dataTransfer.files,readLabFile);});
+$('chPasteBtn').onclick=function(){
+  var t=$('chPaste').value; if(!t.trim()){toast('Paste the lab report first');return;}
+  try{addLab(CHEM.parseLab(SCREEN.parseTSV(t)),'pasted report');$('chPaste').value='';}catch(e){chMsg(esc(e.message),'err');}
+};
+$('chUploaded').addEventListener('change',function(){buildChem(true);});
+$('chOver').addEventListener('change',function(){buildChem(true);});
+$('chClear').onclick=function(){labRes={};labInfo=[];buildChem(true);};
+Array.prototype.forEach.call(document.querySelectorAll('#chTabs button'),function(b){b.onclick=function(){chemTab=b.dataset.t;Array.prototype.forEach.call(document.querySelectorAll('#chTabs button'),function(x){x.classList.toggle('on',x===b);});drawChem();};});
+$('chShowSel').onchange=function(){chemShow=this.value;drawChem();};
+$('chDate').onchange=drawChem;
+function chMsg(h,c){$('chMsg').innerHTML=h?'<div class="msg '+c+'">'+h+'</div>':'';}
+
+function readLabFile(f){
+  chMsg('Reading <b>'+esc(f.name)+'</b> …','ok');
+  f.arrayBuffer().then(function(b){
+    var wb=XLSX.read(new Uint8Array(b),{type:'array',cellDates:true,cellFormula:false,cellStyles:false});
+    var got=null, err=null;
+    wb.SheetNames.some(function(n){try{got=CHEM.parseLab(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null}));got.sheet=n;return true;}catch(e){err=e;return false;}});
+    if(!got) throw err||new Error('No lab report layout found');
+    addLab(got,f.name);
+  }).catch(function(e){chMsg(esc(f.name+': '+(e.message||e)),'err');});
+}
+function addLab(L,label){
+  labRes=CHEM.merge(labRes,L.results);
+  labInfo.push(label+' — '+L.count+' DK result'+(L.count===1?'':'s')+(L.other?' ('+L.other+' other lab samples ignored)':'')+(L.dups.length?'; repeated: '+L.dups.join(', ')+' (latest used)':''));
+  chMsg('','');
+  buildChem(true);
+}
+
+// rows of the grid, rebuilt when the database or the lab data changes; typed values survive a rebuild
+function buildChem(keepTyped){
+  if(!db||!db.dbr) return;
+  var old={}; if(keepTyped&&chemRaw===db.raw) chemRows.forEach(function(r){Object.keys(r.src).forEach(function(k){if(r.src[k]==='typed')(old[r.key]=old[r.key]||{})[k]=r.val[k];});});
+  chemRaw=db.raw;
+  var incUp=$('chUploaded').checked, over=$('chOver').checked;
+  chemRows=db.dbr.rows.map(function(x){
+    var cols=db.dbr.sheets[x.sheet].chemCols||{}, keys=CHEM.KEYS.filter(function(k){return cols[k];});
+    var r={key:x.sheet+':'+x.row,sheet:x.sheet,row:x.row,date:x.date,shift:x.shift,sample:x.sample,ore:x.ore,dest:x.dest,trips:x.trips,qty:x.qty,keys:keys,db:x.chem||{},val:{},src:{},diff:{}};
+    keys.forEach(function(k){r.val[k]=r.db[k];});
+    var l=labRes[CHEM.normId(x.sample)];
+    if(l&&(incUp||!/upload/i.test(l.status))){
+      r.lab=l;
+      keys.forEach(function(k){
+        var lv=l.v[k]; if(lv==null) return;
+        if(r.db[k]==null){r.val[k]=lv;r.src[k]='lab';}
+        else if(Math.abs(r.db[k]-lv)>0.0005){r.diff[k]=lv;if(over){r.val[k]=lv;r.src[k]='lab';}}
+      });
+    } else if(l) r.labHeld=l;
+    var o=old[r.key]; if(o) Object.keys(o).forEach(function(k){r.val[k]=o[k];r.src[k]='typed';});
+    return r;
+  });
+  var dates={}; chemRows.forEach(function(r){dates[r.date]=1;});
+  var cur=$('chDate').value;
+  $('chDate').innerHTML='<option value="">All dates</option>'+Object.keys(dates).sort().reverse().map(function(d){return '<option value="'+d+'"'+(d===cur?' selected':'')+'>'+CQC.fmtKey(d)+'</option>';}).join('');
+  drawChem();
+}
+function missing(r){return r.keys.some(function(k){return k!=='loi'&&r.val[k]==null;});}
+function changed(r){return r.keys.some(function(k){return r.val[k]!=null&&r.val[k]!==r.db[k];});}
+function visibleChem(){
+  var d=$('chDate').value;
+  return chemRows.filter(function(r){
+    if(r.sheet!==chemTab) return false; if(d&&r.date!==d) return false;
+    if(chemShow==='missing') return missing(r)||changed(r);
+    if(chemShow==='changes') return changed(r);
+    return true;
+  });
+}
+function fmtC(k,v){if(v==null)return '';return String(+v.toFixed(k==='p'||k==='mn'||k==='k2o'||k==='tio2'?3:2));}
+function drawChem(){
+  if(!db||!db.dbr){return;}
+  var labN=Object.keys(labRes).length, matched=chemRows.filter(function(r){return r.lab;}).length;
+  var fills=0, diffs=0, typed=0; chemRows.forEach(function(r){Object.keys(r.src).forEach(function(k){if(r.src[k]==='typed')typed++;else if(r.db[k]==null)fills++;});diffs+=Object.keys(r.diff).length;});
+  var dbIds={}; chemRows.forEach(function(r){dbIds[CHEM.normId(r.sample)]=1;});
+  var notInDb=Object.keys(labRes).filter(function(k){return !dbIds[k];}).sort();
+  var held=chemRows.filter(function(r){return r.labHeld;}).length;
+  var stillMissing=chemRows.filter(function(r){return missing(r);});
+  var h='';
+  if(labInfo.length) h+='<div class="muted" style="margin:6px 0">'+labInfo.map(esc).join('<br>')+'</div>';
+  h+='<div class="stats" style="margin:8px 0">'+
+    '<div class="stat"><div class="k">Lab results (DK)</div><div class="v">'+labN+'</div><div class="s">'+matched+' match a dispatch row</div></div>'+
+    '<div class="stat"><div class="k">Cells to fill</div><div class="v">'+fills+'</div><div class="s">blank in the database'+(typed?' · '+typed+' typed/pasted':'')+'</div></div>'+
+    '<div class="stat"><div class="k">Lab ≠ database</div><div class="v">'+diffs+'</div><div class="s">'+($('chOver').checked?'lab value will be written':'database kept (red outline)')+'</div></div>'+
+    '<div class="stat"><div class="k">Rows still without chemistry</div><div class="v">'+stillMissing.length+'</div><div class="s">after these entries</div></div></div>';
+  if(notInDb.length) h+='<div class="msg warn">⚠ '+notInDb.length+' lab result'+(notInDb.length>1?'s':'')+' for samples not in the database yet: '+notInDb.slice(0,15).join(', ')+(notInDb.length>15?'…':'')+' — import them from the Screen Report first.</div>';
+  if(held) h+='<div class="msg warn">⚠ '+held+' row'+(held>1?'s have':' has')+' lab results with status "Uploaded" (not yet reported) — tick the box to use them.</div>';
+  $('chSummary').innerHTML=h;
+  var rows=visibleChem(), keys=CHEM.KEYS.filter(function(k){return (db.dbr.sheets[chemTab]&&db.dbr.sheets[chemTab].chemCols||{})[k];});
+  var t='<table class="mini cgrid"><tr><th>Date</th><th>Shift</th><th>Sample</th><th>Type</th><th>Customer</th><th class="n">Trips</th><th class="n">Qty t</th>'+keys.map(function(k){return '<th class="n">'+CHEM.LBL[k]+'</th>';}).join('')+'</tr>';
+  rows.forEach(function(r,i){
+    t+='<tr><td>'+CQC.fmtKey(r.date)+'</td><td>'+esc(r.shift)+'</td><td>'+esc(r.sample)+'</td><td>'+(r.ore==='CF'?'C/F':r.ore==='SF'?'S/F':esc(r.ore))+'</td><td>'+esc(r.dest)+'</td><td class="n">'+(r.trips==null?'':r.trips)+'</td><td class="n">'+(r.qty==null?'':nf(r.qty,2))+'</td>'+
+      keys.map(function(k,j){
+        var cls=r.src[k]==='typed'?'typed':r.src[k]==='lab'?'lab':'', tip=r.diff[k]!=null?'Lab: '+r.diff[k]+' · Database: '+r.db[k]:(r.src[k]==='lab'?'From lab report '+esc(r.lab.raw):'');
+        return '<td><input class="cg '+cls+(r.diff[k]!=null&&r.src[k]!=='lab'?' diff':'')+'" data-i="'+i+'" data-j="'+j+'" value="'+fmtC(k,r.val[k])+'"'+(tip?' title="'+tip+'"':'')+'></td>';
+      }).join('')+'</tr>';
+  });
+  if(!rows.length) t+='<tr><td colspan="'+(7+keys.length)+'" class="muted" style="padding:12px">'+(chemShow==='missing'?'Every '+chemTab+' row has chemistry. Choose "All rows" to see or edit them.':'No rows.')+'</td></tr>';
+  $('chGrid').innerHTML=t+'</table>';
+  $('chGrid').dataset.keys=keys.join(',');
+  chButtons();
+}
+function chEdits(){
+  var by={};
+  chemRows.forEach(function(r){
+    var cols=db.dbr.sheets[r.sheet].chemCols, cells={};
+    r.keys.forEach(function(k){ if(r.val[k]!=null&&r.val[k]!==r.db[k]) cells[cols[k]]=r.val[k]; });
+    if(Object.keys(cells).length) by[r.key]={sheet:r.sheet,row:r.row,cells:cells};
+  });
+  return Object.keys(by).map(function(k){return by[k];});
+}
+function chButtons(){
+  var e=chEdits(), n=e.reduce(function(a,x){return a+Object.keys(x.cells).length;},0);
+  $('chApply').disabled=!n; $('chApply').textContent=n?'Write '+n+' value'+(n>1?'s':'')+' ('+e.length+' row'+(e.length>1?'s':'')+') & download database':'Nothing to write';
+  $('chSaveLinked').disabled=!n||!linked.handle||!db.fromLinked;
+  if(typeof updateNav==='function') updateNav();
+}
+function setCellVal(r,k,v){
+  if(v==null&&r.db[k]==null){r.val[k]=null;delete r.src[k];return;}
+  r.val[k]=v; if(v===r.db[k]) delete r.src[k]; else r.src[k]='typed';
+}
+$('chGrid').addEventListener('change',function(e){
+  var el=e.target; if(!el.classList.contains('cg')) return;
+  var rows=visibleChem(), keys=$('chGrid').dataset.keys.split(','), r=rows[+el.dataset.i], k=keys[+el.dataset.j];
+  var t=el.value.trim(), v=t===''?null:CHEM.num(t);
+  if(t!==''&&v==null){toast('Not a number: '+t);el.value=fmtC(k,r.val[k]);return;}
+  setCellVal(r,k,v); drawChem();
+});
+$('chGrid').addEventListener('paste',function(e){
+  var el=e.target; if(!el.classList||!el.classList.contains('cg')) return;
+  var text=(e.clipboardData||window.clipboardData).getData('text/plain')||'';
+  if(!/[\t\n]/.test(text.replace(/\r?\n$/,''))) return; // single value: normal paste
+  e.preventDefault();
+  var lines=text.replace(/\r/g,'').replace(/\n+$/,'').split('\n').map(function(l){return l.split('\t');});
+  var rows=visibleChem(), keys=$('chGrid').dataset.keys.split(','), n=0, miss=[];
+  var bySample=/^DK\d+$/.test(CHEM.normId(lines[0][0]||''));
+  if(bySample){ // each line: sample, Fe, SiO2, ... (in the grid's column order)
+    lines.forEach(function(L){
+      var id=CHEM.normId(L[0]); var r=chemRows.filter(function(x){return CHEM.normId(x.sample)===id;})[0];
+      if(!r){miss.push(L[0]);return;}
+      r.keys.forEach(function(k,j){var t=(L[j+1]||'').trim(); if(t==='')return; var v=CHEM.num(t); if(v!=null){setCellVal(r,k,v);n++;}});
+    });
+  } else { // block pasted from the clicked cell, right and down
+    var i0=+el.dataset.i, j0=+el.dataset.j;
+    lines.forEach(function(L,a){
+      var r=rows[i0+a]; if(!r) return;
+      L.forEach(function(t,b){var k=keys[j0+b]; if(!k)return; t=t.trim(); if(t==='')return; var v=CHEM.num(t); if(v!=null){setCellVal(r,k,v);n++;}});
+    });
+  }
+  drawChem();
+  toast(n+' value'+(n===1?'':'s')+' pasted'+(miss.length?' · not found: '+miss.slice(0,5).join(', '):''));
+});
+function applyChem(){
+  var e=chEdits(); if(!e.length) return Promise.reject(new Error('Nothing to write'));
+  var prev=db.raw, n=e.reduce(function(a,x){return a+Object.keys(x.cells).length;},0);
+  return SCREEN.sheetPaths(JSZip,db.raw).then(function(m){
+    var pm={}; Object.keys(db.dbr.sheets).forEach(function(s){pm[s]=m.paths[db.dbr.sheets[s].name];});
+    return CHEM.apply(JSZip,db.raw,e,pm,SCREEN.editSheet);
+  }).then(function(res){
+    if(res.skipped.length) toast(res.skipped.length+' cell(s) hold formulas and were left alone');
+    return {bytes:res.bytes,prev:prev,n:n,what:'chemistry value'+(n>1?'s':'')};
+  });
+}
+$('chApply').onclick=function(){runWrite(this,applyChem,false);};
+$('chSaveLinked').onclick=function(){runWrite(this,applyChem,true);};
+
+// ================= pages, menu badges, today's steps =================
+var curPage='db', PAGES=['db','samples','qty','chem','certs','mails','settings'];
+function showPage(p){
+  if(PAGES.indexOf(p)<0) p='db';
+  var btn=document.querySelector('#nav button[data-p="'+p+'"]');
+  if(btn&&btn.disabled) p='db';
+  curPage=p;
+  Array.prototype.forEach.call(document.querySelectorAll('.page'),function(s){s.classList.toggle('on',s.dataset.p===p);});
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.p===p);});
+  $('bar').classList.toggle('hidden',!(db&&p==='certs'));
+  if(location.hash!=='#'+p) history.replaceState(null,'','#'+p);
+  window.scrollTo(0,0);
+  if(p==='mails'&&db) drawMail();
+}
+Array.prototype.forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){showPage(b.dataset.p);};});
+window.addEventListener('hashchange',function(){showPage(location.hash.slice(1));});
+function badge(id,txt,cls){var e=$(id);if(!e)return;e.textContent=txt||'';e.className='bd'+(txt?' show '+cls:'');}
+function updateNav(){
+  Array.prototype.forEach.call(document.querySelectorAll('#nav button.need'),function(b){b.disabled=!db;});
+  $('dbAfter').classList.toggle('hidden',!db);
+  if(!db){$('hdrFile').textContent=linked.handle?'Linked: '+linked.handle.name+' — not opened yet':'No database loaded';badge('bd-db',linked.handle?'link':'',linked.handle?'info':'');return;}
+  var mk=db.month;
+  $('hdrFile').textContent=db.fileName+(db.fromLinked?' · linked to OneDrive':'')+' · '+CQC.MON[+mk.slice(5,7)-1]+'-'+mk.slice(2,4);
+  badge('bd-db','✓','ok');
+  var steps=[];
+  // 1 samples
+  var sTxt, sCls;
+  if(!scrData){sTxt='Upload or paste the Screen Report to add new samples.';sCls='';badge('bd-samples','','');}
+  else{
+    var n=scCount(), w=0; if(scrPlan) Object.keys(scrPlan.perSheet).forEach(function(k){w+=scrPlan.perSheet[k].waiting||0;});
+    if(w){sTxt=w+' sample(s) wait for free formula rows'+(n?'; '+n+' change(s) ready to write':'')+'.';sCls='bad';badge('bd-samples',String(w),'bad');}
+    else if(n){sTxt=n+' change(s) ready to write.';sCls='todo';badge('bd-samples',String(n),'todo');}
+    else{sTxt='Up to date with the Screen Report.';sCls='done';badge('bd-samples','✓','ok');}
+  }
+  steps.push(['samples','1 · Samples',sTxt,sCls]);
+  // 2 quantities
+  var noQty=db.dbr.rows.filter(function(r){return r.qty==null;}).length, qTxt, qCls;
+  if(shiftPlan&&shiftReps.length){
+    var mism=shiftPlan.cum.filter(function(c){return !c.ok;}).length, nAp=shiftPlan.writes.filter(function(w){return w.apply;}).length, er=shiftPlan.issues.filter(function(i){return i.lvl==='err';}).length;
+    qTxt=(nAp?nAp+' entr'+(nAp>1?'ies':'y')+' ready to write. ':'')+(mism?mism+' cumulative mismatch'+(mism>1?'es':'')+'. ':'')+(er?er+' item(s) need attention. ':'')+(!nAp&&!mism&&!er?'Quantities match the shift reports.':'');
+    qCls=mism||er?'bad':nAp?'todo':'done';
+    badge('bd-qty',mism?'!'+mism:nAp?String(nAp):er?'!':'✓',mism||er?'bad':nAp?'todo':'ok');
+  } else {
+    qTxt=noQty?noQty+' sample row(s) have no quantity yet — drop the shift report mails.':'Every sample row has a quantity.';
+    qCls=noQty?'todo':'done'; badge('bd-qty',noQty?String(noQty):'✓',noQty?'todo':'ok');
+  }
+  steps.push(['qty','2 · Quantities',qTxt,qCls]);
+  // 3 chemistry
+  var noChem=db.dbr.rows.filter(function(r){return r.chem&&r.chem.fe==null;}).length, ce=chEdits(), nv=ce.reduce(function(a,x){return a+Object.keys(x.cells).length;},0), cTxt, cCls;
+  if(nv){cTxt=nv+' value(s) for '+ce.length+' row(s) ready to write.';cCls='todo';badge('bd-chem',String(ce.length),'todo');}
+  else if(noChem){cTxt=noChem+' row(s) without chemistry — upload the lab report.';cCls='bad';badge('bd-chem',String(noChem),'bad');}
+  else{cTxt='Every row has chemistry.';cCls='done';badge('bd-chem','✓','ok');}
+  steps.push(['chem','3 · Chemistry',cTxt,cCls]);
+  // 4 certificates
+  var sel=chosen().length, pend=0; try{pend=document.querySelectorAll('#tbody .tag.pend').length;}catch(e){}
+  badge('bd-certs',sel?String(sel):'',pend?'bad':'info');
+  steps.push(['certs','4 · Certificates',sel+' workbook(s) selected for '+$('certDate').options[$('certDate').selectedIndex].text.replace(/ \(.*\)$/,'')+(pend?'; '+pend+' with analysis pending.':'.'),pend?'bad':'']);
+  // 5 mails
+  var gs=0; try{gs=mailGroups().length;}catch(e){}
+  badge('bd-mails',gs?String(gs):'','info');
+  steps.push(['mails','5 · Mails',gs?gs+' mail(s) ready to prepare.':'Tick customers on the Certificates page.','']);
+  $('flow').innerHTML='<div class="flow">'+steps.map(function(s){return '<div class="step '+s[3]+'" data-go="'+s[0]+'"><div class="n">'+s[1]+'</div><div class="s">'+esc(s[2])+'</div></div>';}).join('')+'</div>';
+}
+$('flow').addEventListener('click',function(e){var s=e.target.closest('.step');if(s)showPage(s.dataset.go);});
+updateNav(); showPage(location.hash.slice(1)||'db');
+
+var ALL_KEYS=['cqc_master_v1','cqc_opts_v1','cqc_mail_v1','cqc_namemap_v1','cqc_shiftopts_v1','cqc_scrmap_v1'];
 $('expAll').onclick=function(){var o={app:'CQC Generator',saved:new Date().toISOString()};ALL_KEYS.forEach(function(k){o[k]=lsGet(k);});saveBlob(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}),'CQC_settings.json');};
 $('impAll').onclick=function(){$('impAllFile').click();};
 $('impAllFile').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var o=JSON.parse(t);if(o.app!=='CQC Generator')throw new Error('Not a CQC settings file');ALL_KEYS.forEach(function(k){if(o[k]!=null)lsSet(k,o[k]);});alert('Settings imported — the page will reload.');location.reload();}).catch(function(e){status(esc(e.message),'err');});this.value='';};
